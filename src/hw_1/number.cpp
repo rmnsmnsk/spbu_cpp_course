@@ -1,4 +1,5 @@
 #include "number.hpp"
+#include <unordered_map>
 
 //helpful functions
 
@@ -31,6 +32,15 @@ int calculate_number(int *dividers, int size){
         result *= dividers[i];
     }
     return result;
+}
+
+bool is_sorted(int * dividers, int size){
+    for (int i = 0; i < size-1; i++){
+        if (dividers[i] > dividers[i + 1]){
+            return false;
+        }
+    }
+    return true;
 }
 
 //helpful functions
@@ -137,6 +147,59 @@ void PositiveNumber::change(int x, int y){
 
 }
 
-int PositiveNumber::NOD(const PositiveNumber& other){
+//other functions
 
+int PositiveNumber::NOD(const PositiveNumber& other){
+    int result = 1;
+    if (sorted == true && other.sorted == true){
+        int i = 0;
+        int j = 0;
+        while (i < size && j < other.size){
+            if (dividers_[i] == other.dividers_[j]){
+                result *= dividers_[i];
+                i++;
+                j++;
+            }
+            else if (dividers_[i] < other.dividers_[j]){
+                i++;
+            }
+            else{
+                j++;
+            }
+        }
+    }
+    else{
+
+        std::unordered_map<int, int> dividers_1;
+        std::unordered_map<int, int> dividers_2;
+
+        for (int i = 0; i < size; ++i) {
+            ++dividers_1[dividers_[i]];
+        }
+
+        for (int i = 0; i < other.size; ++i) {
+            ++dividers_2[other.dividers_[i]];
+        }
+
+        for (const auto& item : dividers_1) {
+            int prime = item.first;
+            int count_1 = item.second;
+
+            auto it = dividers_2.find(prime);
+
+            if (it != dividers_2.end()) {
+                int count_2 = it->second;
+                int count = (count_1 < count_2) ? count_1 : count_2;
+
+                for (int i = 0; i < count; ++i) {
+                    result *= prime;
+                }
+            }
+        }
+    }
+    return result;
 }
+
+
+
+//other functions
