@@ -43,6 +43,8 @@ bool is_sorted(int * dividers, int size){
     return true;
 }
 
+
+
 //helpful functions
 
 //contructors and desctrcutors
@@ -147,6 +149,77 @@ void PositiveNumber::change(int x, int y){
 
 }
 
+int PositiveNumber::NOK(const PositiveNumber& other){
+    int result = 1;
+
+    if (sorted == true && other.sorted == true){
+        int i = 0;
+        int j = 0;
+
+        while (i < size && j < other.size){
+            if (dividers_[i] == other.dividers_[j]){
+                result *= dividers_[i];
+                ++i;
+                ++j;
+            }
+            else if (dividers_[i] < other.dividers_[j]){
+                result *= dividers_[i];
+                ++i;
+            }
+            else{
+                result *= other.dividers_[j];
+                ++j;
+            }
+        }
+
+        while (i < size){
+            result *= dividers_[i];
+            ++i;
+        }
+
+        while (j < other.size){
+            result *= other.dividers_[j];
+            ++j;
+        }
+    }
+    else{
+        std::unordered_map<int, int> dividers_1;
+        std::unordered_map<int, int> dividers_2;
+
+        for (int i = 0; i < size; ++i){
+            ++dividers_1[dividers_[i]];
+        }
+
+        for (int i = 0; i < other.size; ++i){
+            ++dividers_2[other.dividers_[i]];
+        }
+
+        for (const auto& item : dividers_1){
+            int prime = item.first;
+            int count = item.second;
+
+            auto it = dividers_2.find(prime);
+            if (it != dividers_2.end() && it->second > count){
+                count = it->second;
+            }
+
+            for (int i = 0; i < count; ++i){
+                result *= prime;
+            }
+        }
+
+        for (const auto& item : dividers_2){
+            if (dividers_1.find(item.first) == dividers_1.end()){
+                for (int i = 0; i < item.second; ++i){
+                    result *= item.first;
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
 //other functions
 
 int PositiveNumber::NOD(const PositiveNumber& other){
@@ -199,7 +272,5 @@ int PositiveNumber::NOD(const PositiveNumber& other){
     }
     return result;
 }
-
-
 
 //other functions
